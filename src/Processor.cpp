@@ -2,10 +2,6 @@
 #include <iostream>
 
 Processor::Processor(ProcessorConfig& config) {
-	pc = 0;
-	next_pc = 0;
-	clock_cycle = 0;
-	flushed_this_cycle = false;
 
 	ARF.resize(config.num_regs, 0);
 	RAT.resize(config.num_regs, -1);
@@ -58,10 +54,10 @@ void Processor::stageFetch() {
 
 void Processor::stageDecode() {
 	if (current_ins == nullptr) return;
-	if (ROB.isFull()) return;
+	if (rob_full_at_start) return;
 
 	if(current_ins->op == OpCode::J) {
-		int tag = ROB.getNextTag(); // Get tag before inserting
+		int tag = ROB.getNextTag(); 
 		ROBEntry rb_entry;
 		rb_entry.busy = false;
 		rb_entry.valid = true;
@@ -81,9 +77,9 @@ void Processor::stageDecode() {
 	UnitType unit = getUnitForOpcode(current_ins->op); 
 
 	if (unit == UnitType::LOADSTORE) {
-		if (LSQ.isFull()) return; 
+		if (lsq_full_at_start) return; 
 	} else {
-		if (EUS[unit].rs.isFull()) return; 
+		if (rs_full_at_start[unit]) return; 
 	}
 
 	int tag = ROB.getNextTag();
@@ -265,6 +261,11 @@ void Processor::flush() {
 bool Processor::step() { 
 	if (exception) return false; 
 	flushed_this_cycle = false;
+	rob_full_at_start = ROB.isFull();
+	lsq_full_at_start = LSQ.isFull();
+	for(auto [type, eu] : EUS) {
+		rs_full_at_start[type] = eu.rs.isFull();
+	}
 	clock_cycle++;
 	
 	log_file << "PIPELINE LOGIC ACTIVATED\n";

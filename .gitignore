@@ -2,3 +2,13 @@
 logs/
 main.dSYM/
 main
+COL216.sublime-project
+COL216.sublime-workspace
+*.o
+*.out
+*.a
+*.so
+*.dylib
+*.log
+*.tmp
+todo.md

@@ -20,16 +20,18 @@
 class Processor {
 public:
 	int pc = 0;
-	int next_pc;
+	int next_pc = 0;
 	int pc_limit;
 	int clock_cycle = 0;
 	bool exception = false; 
 	bool flushed_this_cycle = 0;
+	bool rob_full_at_start = false;
+	bool lsq_full_at_start = false;
+	std::map <UnitType, bool> rs_full_at_start;
 
 	Instruction* current_ins = nullptr;
 
 	std::vector<Instruction> inst_memory;
-	
 	std::vector<int> ARF; 
 	std::vector<int> Memory; 
 	std::vector<int> RAT;
