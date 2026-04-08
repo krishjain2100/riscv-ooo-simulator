@@ -21,7 +21,6 @@ bool preprocess(const std::string& filename) {
 
 	std::vector<Entry> entries;
 	std::map<std::string, int> label_pc;
-	std::vector<std::string> pending_labels; // labels seen before the next instruction
 	int pc = 0;
 	for (const auto &raw_line : raw) {
 		std::string line = stripComment(raw_line);
@@ -32,14 +31,12 @@ bool preprocess(const std::string& filename) {
 		}
 		auto [label, rest] = extractLabel(line);
 		if (!label.empty()) {
-			pending_labels.push_back(label);
+			label_pc[label] = pc;
 			line = rest;
 		}
 		if (line.empty()) {
 			continue;
 		}
-		for (const auto &l : pending_labels) label_pc[l] = pc;
-		pending_labels.clear();
 		entries.push_back({line, false});
 		pc++;
 	}
