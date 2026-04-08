@@ -22,7 +22,7 @@ struct ProcessorConfig {
 	int mul_lat = 4;
 	int div_lat = 5;
 	int mem_lat = 4;
-	int br_lat = 2; 
+	int br_lat = add_lat; 
 
 	int logic_rs_size = 4;
 	int adder_rs_size = 4;
@@ -46,6 +46,7 @@ struct ROBEntry {
    Instruction ins;
    int dest; // reg number
    int value; 
+   int mem_address;
    int predicted_pc = 0;
 };
 

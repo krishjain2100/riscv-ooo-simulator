@@ -2,6 +2,7 @@
 #include <vector>
 #include "Basics.h"
 #include "CommonDataBus.h"
+#include "ReorderBuffer.h"
 
 class LoadStoreQueue {
 public:
@@ -25,6 +26,6 @@ public:
 
 	void flush();
 	void dispatch();
-	void executeCycle(const std::vector<int>& Memory);
+	void executeCycle(const std::vector<int>& Memory, ReorderBuffer &ROB);
 	void listen(const CDB& bus);
 };

@@ -58,15 +58,16 @@ void Processor::stageDecode() {
 
 	if(current_ins->op == OpCode::J) {
 		int tag = ROB.getNextTag(); 
-		ROBEntry rb_entry;
-		rb_entry.busy = false;
-		rb_entry.valid = true;
-		rb_entry.ins = *current_ins;
-		rb_entry.dest = current_ins->dest;
-		rb_entry.value = 1;  
-		rb_entry.exception = false;
-		rb_entry.predicted_pc = next_pc;
-		ROB.insert(rb_entry);
+		ROBEntry rob_entry;
+		rob_entry.busy = false;
+		rob_entry.valid = true;
+		rob_entry.ins = *current_ins;
+		rob_entry.dest = current_ins->dest;
+		rob_entry.value = 1;  
+		rob_entry.exception = false;
+		rob_entry.predicted_pc = next_pc;
+		rob_entry.mem_address = 0;
+		ROB.insert(rob_entry);
 		
 		log_file << "[Cycle " << clock_cycle << "] DECODE: Assigned PC " << current_ins->pc << " to ROB " << tag << "\n";
 		
@@ -115,14 +116,15 @@ void Processor::stageDecode() {
 	rs_entry.valid = true;
 	rs_entry.executing = false;
 
-	ROBEntry rb_entry;
-	rb_entry.busy = true;
-	rb_entry.valid = true;
-	rb_entry.ins = *current_ins;
-	rb_entry.dest = current_ins->dest;
-	rb_entry.value = 0;  // Placeholder, calculated later   
-	rb_entry.exception = false;
-	rb_entry.predicted_pc = next_pc;
+	ROBEntry rob_entry;
+	rob_entry.busy = true;
+	rob_entry.valid = true;
+	rob_entry.ins = *current_ins;
+	rob_entry.dest = current_ins->dest;
+	rob_entry.value = 0;  // Placeholder, calculated later   
+	rob_entry.mem_address = 0; // Placeholder, calculated later
+	rob_entry.exception = false;
+	rob_entry.predicted_pc = next_pc;
 
 	if (unit == UnitType::LOADSTORE) {
 		LSQ.push(rs_entry);
@@ -130,7 +132,7 @@ void Processor::stageDecode() {
 		EUS[unit].rs.insert(rs_entry);
 	}
 
-	ROB.insert(rb_entry);
+	ROB.insert(rob_entry);
 	
 	log_file << "[Cycle " << clock_cycle << "] DECODE: Assigned PC " << current_ins->pc << " to ROB " << tag << "\n";
 
@@ -171,7 +173,7 @@ void Processor::stageExecuteAndBroadcast() {
 	}
 
 	for (auto& [type, eu] : EUS) eu.executeCycle();
-	LSQ.executeCycle(Memory);
+	LSQ.executeCycle(Memory, ROB);
 	
 	for(auto &[type, eu] : EUS) {
 		for (auto& bc : eu.ready_to_broadcast) {
@@ -234,13 +236,7 @@ void Processor::stageCommit() {
 	}
 
 	if (head.ins.op == OpCode::SW) {
-		int address = LSQ.entries[LSQ.head].A;
-		int value = LSQ.entries[LSQ.head].Vk;
-		Memory[address] = value; 
-	}
-
-	if (head.ins.op == OpCode::LW or head.ins.op == OpCode::SW) {
-		LSQ.pop();
+		Memory[head.mem_address] = head.value; 
 	}
 
 	ROB.remove();

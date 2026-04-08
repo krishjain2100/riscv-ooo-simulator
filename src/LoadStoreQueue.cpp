@@ -23,7 +23,7 @@ bool LoadStoreQueue::push(const RSEntry &entry) {
 	return true;
 }
 
-void LoadStoreQueue::listen(const CDB& bus) {
+void LoadStoreQueue::listen(const CDB &bus) {
 	if (!bus.current.valid or sz == 0) return;
 	int i = head;
 	for (int count = 0; count < sz; count++) {
@@ -72,7 +72,7 @@ void LoadStoreQueue::dispatch() {
 	}
 }
 
-void LoadStoreQueue::executeCycle(const std::vector<int>& Memory) {
+void LoadStoreQueue::executeCycle(const std::vector<int> &Memory, ReorderBuffer &ROB) {
 	if (latency == 0) return;
 
 	if (pipeline.back().valid) {
@@ -85,15 +85,20 @@ void LoadStoreQueue::executeCycle(const std::vector<int>& Memory) {
 		} else {
 			if (parent->op == OpCode::LW) {
 				result = Memory[parent->A];
-				int i = head;
-				while (&entries[i] != parent) {
-					if (entries[i].op == OpCode::SW && entries[i].A == parent->A) {
-						result = entries[i].Vk;
-					}
-					i = (i + 1) % rs_size;
-				}
+				int i = ROB.head;
+			    while (i != parent->rob_tag) {
+			        if (ROB.buffer[i].valid and ROB.buffer[i].ins.op == OpCode::SW and ROB.buffer[i].mem_address == parent->A) {
+			            result = ROB.buffer[i].value; 
+			        }
+			        i = (i + 1) % ROB.rob_size;
+			    }
 			}
+			else if (parent->op == OpCode::SW) {
+                ROB.buffer[parent->rob_tag].mem_address = parent->A;
+                result = parent->Vk;
+            }
 		}
+		pop();
 		ready_to_broadcast.push_back({ parent->rob_tag, result, true, exception });
 	}
 	for (int i = latency - 1; i > 0; i--) {
