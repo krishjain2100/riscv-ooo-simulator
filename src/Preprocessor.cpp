@@ -46,6 +46,8 @@ bool preprocess(const std::string& filename) {
 	std::vector<std::string> output;
 	output.reserve(entries.size());
 
+	int current_pc = 0;
+
 	for (auto &entry : entries) {
 		if (entry.is_mem_decl) {
 			output.push_back(entry.text);
@@ -58,21 +60,21 @@ bool preprocess(const std::string& filename) {
 		if (op == "j") { // Syntax: j label or j target
 			std::string target;
 			iss >> target;
-			bool is_numeric = !target.empty() && std::isdigit(target[0]);
+			bool is_numeric = !target.empty() && (std::isdigit(target[0]) || target[0] == '-');
 			if (is_numeric) {
 				output.push_back("j " + target);
 			} else {
-				output.push_back("j " + std::to_string(label_pc[target]));
+				output.push_back("j " + std::to_string(label_pc[target] - current_pc));
 			}
 		} else if (branch_ops.count(op)) { // Syntax:  op rs1, rs2, label or op rs1, rs2, target
 			size_t last_delim = text.find_last_of(", \t");
 			if (last_delim != std::string::npos) {
 				std::string target = trim(text.substr(last_delim + 1));
-				bool is_numeric = !target.empty() && std::isdigit(target[0]);
+				bool is_numeric = !target.empty() && (std::isdigit(target[0]) || target[0] == '-');
 				if (is_numeric) {
 					output.push_back(text.substr(0, last_delim + 1) + target);
 				} else {
-					output.push_back(text.substr(0, last_delim + 1) + std::to_string(label_pc[target]));
+					output.push_back(text.substr(0, last_delim + 1) + std::to_string(label_pc[target] - current_pc));
 				}
 			} else {
 				output.push_back(text);
@@ -80,6 +82,7 @@ bool preprocess(const std::string& filename) {
 		} else {
 			output.push_back(text);
 		}
+		current_pc++;
 	}
 
 	std::ofstream outfile(filename);

@@ -4,7 +4,7 @@ int BranchPredictor::predict(const int &current_pc, const int &imm) {
 	int &state = states[current_pc];
 	int new_pc;
 	if(state & 2) new_pc = current_pc + 1; // not taken
-	else new_pc = imm; // taken
+	else new_pc = current_pc + imm; // taken
 	return new_pc;
 }
 

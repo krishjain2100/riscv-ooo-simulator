@@ -43,7 +43,7 @@ void Processor::stageFetch() {
 	log_file << "[Cycle " << clock_cycle << "] FETCH:  PC " << pc << " -> Latch\n";
 
 	if(current_ins->op == OpCode::J) {
-		next_pc = current_ins->imm;
+		next_pc = current_ins->pc + current_ins->imm;
 	} else if(isBranchInstruction(current_ins->op)) {
 		next_pc = BP.predict(pc, current_ins->imm);
 	} else {
@@ -62,8 +62,8 @@ void Processor::stageDecode() {
 		rob_entry.busy = false;
 		rob_entry.valid = true;
 		rob_entry.ins = *current_ins;
-		rob_entry.dest = current_ins->dest;
-		rob_entry.value = 1;  
+		rob_entry.dest = -1; 
+		rob_entry.value = 0; 
 		rob_entry.exception = false;
 		rob_entry.predicted_pc = next_pc;
 		rob_entry.mem_address = 0;
@@ -213,7 +213,7 @@ void Processor::stageCommit() {
 		bool actually_taken = (head.value == 1);
 		int correct_pc;
 		if (actually_taken) {
-			correct_pc = head.ins.imm;
+			correct_pc = head.ins.pc + head.ins.imm;
 		} else {
 			correct_pc = head.ins.pc + 1;
 		}
