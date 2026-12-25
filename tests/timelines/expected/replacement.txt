@@ -1,0 +1,9 @@
+                                 1                   2
+cycle          1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9
+lw x1, 0(x0)         F D A M M m m m C
+lw x2, 32(x0)          F D A M W W W M m m m m m C
+lw x3, 4(x0)             F D A . . . M W W W W W M C
+lw x4, 64(x0)              F D . . . A . . . . . M M m m m C
+lw x5, 8(x0)                             F D . . A M W W W M C
+lw x6, 36(x0)                              F D . . A . . . M M m m m C
+(end)                                        F D . . . . . . . . . . . C

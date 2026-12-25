@@ -1,0 +1,8 @@
+                                  1
+cycle           1 2 3 4 5 6 7 8 9 0 1 2
+mul x1, x0, x0  F D E E E E C
+add x2, x0, x0    F D E E . . C
+and x3, x0, x0      F D E W W . C
+and x4, x0, x0        F D . . E . C
+add x5, x4, x0          F D . . E E C
+(end)                     F D . . . . C

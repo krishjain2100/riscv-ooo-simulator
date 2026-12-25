@@ -1,0 +1,9 @@
+                                     1
+cycle              1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7
+call f             F D C
+bne x0, x0, wrong      F D E E E E C
+ret                        F D E x
+j end                          F x
+ret                                F D E E E E C
+j end                                  F D . . . C
+ebreak                                     F D . . C

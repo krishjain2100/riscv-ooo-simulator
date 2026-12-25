@@ -1,0 +1,12 @@
+                                   1
+cycle            1 2 3 4 5 6 7 8 9 0 1 2
+add x1, x2, x3   F D E E C
+add x4, x5, x6   F D E E C
+add x7, x1, x4     F D . E E C
+add x8, x7, x7     F D . . . E E C
+j over               F D . . . . C
+add x9, x9, x9       F x
+add x10, x8, x8          F D . . E E C
+add x11, x2, x2          F D E E . . C
+(end)                      F D . . . . C
+(illegal)                  F x

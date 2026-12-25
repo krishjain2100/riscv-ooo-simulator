@@ -1,0 +1,7 @@
+                                  1
+cycle           1 2 3 4 5 6 7 8 9 0 1 2
+div x1, x0, x0  F D E E E E E C
+beq x0, x0, a     F D E E . . . C
+beq x0, x0, b       F . . D E E . C
+add x2, x0, x0            F D E E . C
+(end)                       F D . . . C

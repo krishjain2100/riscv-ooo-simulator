@@ -1,0 +1,7 @@
+                                  1                   2
+cycle           1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4
+addi x1, x0, 7        F D E E C
+sw x1, 0(x0)            F D . A C
+lw x2, 16(x0)             F D . A M W W W W M m m m m m m C
+lw x3, 0(x0)                F D . A S . . . . . . . . . . . C
+(end)                               F D . . . . . . . . . . . C

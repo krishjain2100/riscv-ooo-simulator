@@ -1,0 +1,8 @@
+                                  1
+cycle           1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9
+addi x1, x0, 6  F D E E C
+addi x2, x0, 2    F D E E C
+div x3, x1, x2      F D . E E E E E C
+rem x4, x1, x1        F D . . . . . E E E E E C
+add x5, x3, x4          F D . . . . . . . . . E E C
+(end)                     F D . . . . . . . . . . . C

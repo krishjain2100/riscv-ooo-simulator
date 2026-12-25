@@ -1,0 +1,9 @@
+                                    1
+cycle             1 2 3 4 5 6 7 8 9 0 1 2
+beq x0, x1, done  F D E E C
+beq x0, x0, end       F D E E C
+bne x0, x0, done          F D E E C
+beq x0, x0, end               F x
+lw x4, 2(x0)                      F D A !
+add x5, x0, x0                      F D x
+(end)                                 F x

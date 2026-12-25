@@ -1,0 +1,14 @@
+                                    1
+cycle             1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9
+addi x1, x0, 3    F D E E C
+addi x1, x1, -1     F D . E E C
+bne x1, x0, loop      F D . . E E C
+addi x1, x1, -1           F D E E . C
+bne x1, x0, loop            F D . E E C
+addi x1, x1, -1                 F D E E C
+bne x1, x0, loop                  F D . E E C
+addi x1, x1, -1                     F D E x
+bne x1, x0, loop                      F D x
+addi x1, x1, -1                         F x
+add x2, x0, x0                              F D E E C
+(end)                                         F D . . C

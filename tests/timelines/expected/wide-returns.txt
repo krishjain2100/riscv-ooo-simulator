@@ -1,0 +1,21 @@
+                 2           3                   4
+cycle            4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0
+beqz x6, other   C
+ret              E E C
+addi x6, x6, -1  E E C
+bgez x6, again   D . E E C
+call f           F D . . C
+beqz x6, other     F D E E C
+ret                F . . x
+addi x6, x6, -1      F . x
+nop                        F D E E C
+ret                          F D E E C
+(end)                        F x
+addi x6, x6, -1                  F D E E C
+bgez x6, again                   F D . . E E C
+call f                             F D . . x
+beqz x6, other                       F D . x
+ret                                  F . . x
+addi x6, x6, -1                        F . x
+ebreak                                       F D C
+beqz x6, other                               F x
